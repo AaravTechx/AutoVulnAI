@@ -1,0 +1,5 @@
+{
+  "name": "AutoVuln-AI",
+  "description": "AI-Powered Bug Bounty Automation Platform for intelligent reconnaissance and vulnerability detection.",
+  "requestFramePermissions": []
+}

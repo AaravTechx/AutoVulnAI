@@ -1,0 +1,51 @@
+{
+  "entities": {
+    "Scan": {
+      "title": "Scan",
+      "description": "A security scan result",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "targetUrl": { "type": "string" },
+        "scanType": { "type": "string" },
+        "status": { "type": "string", "enum": ["Running", "Completed", "Failed"] },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "severityHits": {
+          "type": "object",
+          "properties": {
+            "critical": { "type": "integer" },
+            "high": { "type": "integer" },
+            "medium": { "type": "integer" },
+            "low": { "type": "integer" }
+          }
+        },
+        "results": {
+          "type": "array",
+          "items": { "$ref": "Vulnerability" }
+        }
+      },
+      "required": ["targetUrl", "scanType", "status", "timestamp"]
+    },
+    "Vulnerability": {
+      "title": "Vulnerability",
+      "description": "A detected vulnerability",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "severity": { "type": "string", "enum": ["Critical", "High", "Medium", "Low"] },
+        "endpoint": { "type": "string" },
+        "parameter": { "type": "string" },
+        "confidence": { "type": "string" },
+        "description": { "type": "string" },
+        "remediation": { "type": "string" },
+        "evidence": { "type": "object" }
+      }
+    }
+  },
+  "firestore": {
+    "/scans/{scanId}": {
+      "schema": "Scan",
+      "description": "Collection of security scans"
+    }
+  }
+}

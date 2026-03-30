@@ -1,0 +1,10 @@
+# Node.js Project - Requirements (Equivalent to requirements.txt)
+express
+firebase
+@google/genai
+vite
+react
+react-router-dom
+motion
+lucide-react
+recharts

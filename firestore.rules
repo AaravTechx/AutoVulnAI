@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: scans
+    // Document ID: auto-generated
+    // Fields:
+    //   - targetUrl: string (required) - The URL being scanned
+    //   - scanType: string (required) - Type of scan (Full, Quick, etc.)
+    //   - status: string (required, enum: ['Running', 'Completed', 'Failed'])
+    //   - timestamp: string (required, ISO 8601)
+    //   - severityHits: map (required) - Count of vulnerabilities by severity
+    //   - results: list (optional) - List of detected vulnerabilities
+    //   - uid: string (required) - The user ID who initiated the scan
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    function isValidScan(data) {
+      return data.targetUrl is string && data.targetUrl.size() > 0 && data.targetUrl.size() < 2048 &&
+             data.scanType is string && data.scanType.size() > 0 && data.scanType.size() < 100 &&
+             data.status in ['Running', 'Completed', 'Failed'] &&
+             data.timestamp is string &&
+             data.uid == request.auth.uid;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /scans/{scanId} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() && isValidScan(request.resource.data);
+      allow update: if isDocOwner() && isValidScan(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+
+    // Default deny
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}
